@@ -1,0 +1,28 @@
+// Fichero de ejemplo de la estructura básica de bloques
+
+
+VARIABLES
+
+// También debería funcionar si se comenta la línea anterior
+// porque este bloque no es obligatorio
+
+FIGURAS
+
+// Esta sección es obligatoria
+// Aunque no se dice si la secuencia de definición de figuras
+// puede estar vacía como en este caso o no
+
+// Comienza la definición de imágenes
+
+IMAGEN (400, 400, "IMAGEN 1")
+
+
+FINIMAGEN
+
+
+IMAGEN (800, 800, "IMAGEN 2")
+
+
+FINIMAGEN
+
+// Y con esto acaba el programa
