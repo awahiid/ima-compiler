@@ -4,7 +4,9 @@
 #include <string>
 #include <iomanip>
 #include <cstdio>
-#include "tabla_simbolos.h"
+// tabla_simbolos.h define Numero, Figura y funciones auxiliares
+// Necesitamos que el header generado por Bison conozca esos tipos;
+// se usa %code requires más abajo para asegurarlo.
 using namespace std;
 
 extern FILE *yyin;
@@ -12,8 +14,13 @@ extern FILE *yyout;
 extern int yynerrs;  // Variable que cuenta los errores sintácticos
 %}
 
+%code requires {
+#include "tabla_simbolos.h"
+}
+
 %{
 // Variables globales para almacenar la información de la asignación pendiente
+#include "tabla_simbolos.h"
 struct AsignacionPendiente {
     string nombre;
     Numero valor;
@@ -52,18 +59,24 @@ void yyerror(const char* s){
 %token LE GE EQ NE AND OR NOT
 %token <num> VALOR_LOGICO
 
+%token SALIR
+%token COMENTARIO
+
 %token VARIABLES
 %token FIGURAS
 %token IMAGEN
 
+%token FINIMAGEN
+%token PONER BORRAR PAUSA HORIZONTAL VERTICAL
+
 %token <c_real> NUMERO
-%token <c_cadena> IDENTIFICADOR
+%token <c_cadena> IDENTIFICADOR CADENA
 
 %type <num> expr
 %type <num> expr_num
 %type <num> expr_log
 %type <num> asignacion
-%type <fig> expr_fig
+%type <fig> figura
 
 %left OR
 %left AND
@@ -78,19 +91,15 @@ void yyerror(const char* s){
 %%
 
 entrada
-    : {
-          error_semantico = false;
-          mensaje_error = "";
-          asignacion_actual.valida = true;
-      }
-    | "VARIABLES" bloque_variables "FIGURAS" bloque_figuras bloque_definiciones
-    | "FIGURAS" bloque_figuras bloque_definiciones
+    : { error_semantico = false; mensaje_error = ""; asignacion_actual.valida = true; }
+    | VARIABLES bloque_variables FIGURAS bloque_figuras bloque_definiciones
+    | FIGURAS bloque_figuras bloque_definiciones
     | error
     ;
 
 bloque_variables
     :
-    | TIPO secuencia_variables '\n' bloque_variables
+    | IDENTIFICADOR secuencia_variables '\n' bloque_variables
     | asignacion '\n' bloque_variables
     | IDENTIFICADOR ASIGNACION expr
     | error
@@ -109,12 +118,12 @@ bloque_figuras
 
 bloque_definiciones
     :
-    | imagen cuerpo_imagen "FINIMAGEN" '\n' bloque_definiciones
+    | imagen cuerpo_imagen FINIMAGEN '\n' bloque_definiciones
     | error
     ;
 
 imagen
-    : "IMAGEN (" expr_num ',' expr_num ',' '"' INDENTIFICADOR '"' ')'
+    : IMAGEN '(' expr_num ',' expr_num ',' CADENA ')'
     ;
 
 cuerpo_imagen
@@ -123,22 +132,20 @@ cuerpo_imagen
     ;
 
 instruccion
-    : "poner" IDENTIFICADOR
-    | "borrar" IDENTIFICADOR
-    | "pausa" expr_num
-    /* el restulado de expr_num debe ser un entero */
-    | "horizontal" IDENTIFICADOR expr_num
-    | "vertical" IDENTIFICADOR expr_num
+    : PONER IDENTIFICADOR
+    | BORRAR IDENTIFICADOR
+    | PAUSA expr_num
+    /* el resultado de expr_num debe ser un entero */
+    | HORIZONTAL IDENTIFICADOR expr_num
+    | VERTICAL IDENTIFICADOR expr_num
     ;
 
 figura
-    : "<cuadrado," expr_num ',' expr_num ',' expr_num ',' color '>'
-    | "<rectangulo," expr_num ',' expr_num ',' expr_num ',' color '>'
-    | "<circulo," expr_num ',' expr_num ',' expr_num ',' color '>'
+    : '<' IDENTIFICADOR ',' expr_num ',' expr_num ',' expr_num ',' color '>'
     ;
 
 color
-    : COLOR
+    : IDENTIFICADOR
     ;
 
 asignacion

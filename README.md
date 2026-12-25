@@ -16,13 +16,21 @@ Compilador sencillo de expresiones hecho con Flex y Bison.
 - `g++`
 - `make`
 
+> `make` intenta instalar automaticamente `flex`, `bison` y `g++` si faltan (puede pedir permisos de administrador).
+
 ## Compilacion y ejecucion
 
 ```bash
 make
 ```
 
-> El objetivo `all` construye `calculadora` y la ejecuta.
+> El objetivo `all` solo construye `calculadora`.
+
+Ejecucion con un ejemplo:
+
+```bash
+make run INPUT=ejemplos/ejemplo/ejemplo.ima OUTPUT=salida.txt
+```
 
 ## Limpieza
 
